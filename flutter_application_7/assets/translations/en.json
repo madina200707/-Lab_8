@@ -1,0 +1,10 @@
+{
+ "title": "Register Form",
+ "name": "Full Name",
+ "email": "Email",
+ "phone": "Phone Number",
+ "password": "Password",
+ "confirm_password": "Confirm Password",
+ "submit": "Submit Form",
+ "user_info": "User Info"
+}
