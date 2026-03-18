@@ -1,6 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../blocs/auth_bloc.dart';
+import '../blocs/auth_event.dart';
+import '../blocs/auth_state.dart';
+import 'main_page.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'user_info_page.dart';
 
 class RegistrationPage extends StatefulWidget {
   @override
@@ -8,7 +12,6 @@ class RegistrationPage extends StatefulWidget {
 }
 
 class _RegistrationPageState extends State<RegistrationPage> {
-
   final _formKey = GlobalKey<FormState>();
 
   TextEditingController nameController = TextEditingController();
@@ -21,11 +24,24 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("title".tr()),
-        actions: [
-          IconButton(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthSuccess) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => MainPage()),
+          );
+        } else if (state is AuthFailure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error)),
+          );
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text("title".tr()),
+          actions: [
+            IconButton(
               icon: Icon(Icons.language),
               onPressed: () {
                 if (context.locale.languageCode == 'en') {
@@ -33,98 +49,124 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 } else {
                   context.setLocale(Locale('en'));
                 }
-              })
-        ],
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-
-              TextFormField(
-                controller: nameController,
-                decoration: InputDecoration(labelText: "name".tr()),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Enter name";
-                  }
-                  return null;
-                },
-              ),
-
-              TextFormField(
-                controller: emailController,
-                decoration: InputDecoration(labelText: "email".tr()),
-                validator: (value) {
-                  if (value == null || !value.contains("@")) {
-                    return "Invalid email";
-                  }
-                  return null;
-                },
-              ),
-
-              TextFormField(
-                controller: phoneController,
-                decoration: InputDecoration(labelText: "phone".tr()),
-                keyboardType: TextInputType.number,
-              ),
-
-              TextFormField(
-                controller: passwordController,
-                obscureText: hidePassword,
-                decoration: InputDecoration(
-                  labelText: "password".tr(),
-                  suffixIcon: IconButton(
-                    icon: Icon(Icons.visibility),
-                    onPressed: () {
-                      setState(() {
-                        hidePassword = !hidePassword;
-                      });
+              },
+            )
+          ],
+        ),
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: nameController,
+                    decoration: InputDecoration(
+                      labelText: "name".tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Enter name";
+                      }
+                      return null;
                     },
                   ),
                 ),
-                validator: (value) {
-                  if (value!.length < 6) {
-                    return "Password too short";
-                  }
-                  return null;
-                },
-              ),
-
-              TextFormField(
-                controller: confirmController,
-                obscureText: true,
-                decoration: InputDecoration(labelText: "confirm_password".tr()),
-                validator: (value) {
-                  if (value != passwordController.text) {
-                    return "Passwords do not match";
-                  }
-                  return null;
-                },
-              ),
-
-              SizedBox(height: 20),
-
-              ElevatedButton(
-                child: Text("submit".tr()),
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => UserInfoPage(
-                          name: nameController.text,
-                          email: emailController.text,
-                          phone: phoneController.text,
-                        ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: emailController,
+                    decoration: InputDecoration(
+                      labelText: "email".tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || !value.contains("@")) {
+                        return "Invalid email";
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: phoneController,
+                    decoration: InputDecoration(
+                      labelText: "phone".tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: passwordController,
+                    obscureText: hidePassword,
+                    decoration: InputDecoration(
+                      labelText: "password".tr(),
+                      border: OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(Icons.visibility),
+                        onPressed: () {
+                          setState(() {
+                            hidePassword = !hidePassword;
+                          });
+                        },
                       ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.length < 6) {
+                        return "Password too short";
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: confirmController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: "confirm_password".tr(),
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value != passwordController.text) {
+                        return "Passwords do not match";
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                SizedBox(height: 20),
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    if (state is AuthLoading) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+                    return ElevatedButton(
+                      child: Text("submit".tr()),
+                      onPressed: () {
+                        if (_formKey.currentState!.validate()) {
+                          context.read<AuthBloc>().add(
+                                RegisterEvent(
+                                  email: emailController.text,
+                                  password: passwordController.text,
+                                ),
+                              );
+                        }
+                      },
                     );
-                  }
-                },
-              )
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
