@@ -7,7 +7,7 @@ class UserInfoPage extends StatelessWidget {
   final String email;
   final String phone;
 
-  UserInfoPage({
+  const UserInfoPage({super.key, 
     required this.name,
     required this.email,
     required this.phone,
