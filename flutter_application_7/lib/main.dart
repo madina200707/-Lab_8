@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'pages/registration_page.dart';
 import 'profile/view/profile_page.dart';
 
 void main() async {
