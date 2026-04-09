@@ -1,4 +1,4 @@
-import '../model/profile.dart';
+import '../data/model/profile.dart';
 
 abstract class ProfileState {}
 

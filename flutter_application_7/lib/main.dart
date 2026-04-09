@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'profile/view/profile_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_application_7/blocs/profile_bloc.dart';
+import 'package:flutter_application_7/data/network/api_service.dart';
+import 'package:flutter_application_7/ui/profile_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +33,10 @@ class MyApp extends StatelessWidget {
       locale: context.locale,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
-      home: const ProfilePage(),
+      home: BlocProvider(
+      create: (_) => ProfileBloc(ApiService()),
+      child: const ProfilePage(),
+      ),
     );
   }
 }
