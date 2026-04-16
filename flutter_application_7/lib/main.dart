@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_application_7/blocs/auth_bloc.dart';
+import 'package:flutter_application_7/repositories/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_application_7/blocs/profile_bloc.dart';
-import 'package:flutter_application_7/data/network/api_service.dart';
-import 'package:flutter_application_7/ui/profile_page.dart';
+import 'package:flutter_application_7/pages/registration_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,8 +34,8 @@ class MyApp extends StatelessWidget {
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
       home: BlocProvider(
-      create: (_) => ProfileBloc(ApiService()),
-      child: const ProfilePage(),
+        create: (_) => AuthBloc(AuthRepository()),
+        child: const RegistrationPage(),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../blocs/auth_state.dart';
 import 'main_page.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:lottie/lottie.dart'; 
 
 class RegistrationPage extends StatefulWidget {
   const RegistrationPage({super.key});
@@ -27,8 +28,21 @@ class _RegistrationPageState extends State<RegistrationPage> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async { 
         if (state is AuthSuccess) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => Center(
+              child: Lottie.asset(
+                'assets/lottie/success.json',
+                repeat: false,
+              ),
+            ),
+          );
+
+          await Future.delayed(Duration(seconds: 1));
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => MainPage()),
@@ -150,7 +164,19 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 BlocBuilder<AuthBloc, AuthState>(
                   builder: (context, state) {
                     if (state is AuthLoading) {
-                      return Center(child: CircularProgressIndicator());
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Lottie.asset(
+                              'assets/lottie/loading.json',
+                              width: 120,
+                            ),
+                            SizedBox(height: 16),
+                            Text("Signing in..."),
+                          ],
+                        ),
+                      );
                     }
                     return ElevatedButton(
                       child: Text("submit".tr()),
